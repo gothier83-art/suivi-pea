@@ -31,9 +31,11 @@ Un seul `index.html`, aucune bibliothèque, marche hors ligne, données sur le t
 
 ## Tester sur le PC
 ```powershell
-python -m http.server 8766 --bind 127.0.0.1 --directory "C:\Users\gothi\Documents\Applications\projets\1-suivi-pea\app"
+python -m http.server 8766 --bind 127.0.0.1
 ```
-Puis ouvrir http://localhost:8766
+(depuis ce dossier), puis ouvrir http://localhost:8766
+
+En ligne (test) : https://gothier83-art.github.io/suivi-pea/
 
 ## Sources de la liste d'ETF (relevé du 20/11/2026)
 - DCA Tracker, liste des ETF éligibles au PEA, relevé du 14/10/2026 : https://dcatracker.fr/etf-eligibles-pea
@@ -41,7 +43,6 @@ Puis ouvrir http://localhost:8766
 À revérifier avant toute publication (la liste change).
 
 ## Pas encore fait
-- Pas publié (ni GitHub, ni hébergement) : il faut l'accord de Tonton Dolphy.
 - Import du relevé d'un courtier précis (Boursorama, Fortuneo…) : format à étudier avec de vrais fichiers.
 - Ventes et dividendes : non gérés (seulement des achats).
 - Faire relire la formulation des écrans (point « à faire valider » du dossier juridique).
