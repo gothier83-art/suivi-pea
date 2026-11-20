@@ -1,0 +1,7 @@
+# EXEMPLE INVENTÉ pour les tests — format supposé Trade Republic (export des transactions), non vérifié avec un vrai relevé
+datetime,type,isin,name,shares,price,amount,fee,currency
+2026-01-05T09:12:44Z,DEPOSIT,,,,,"500.00",,EUR
+2026-01-06T08:30:00Z,SAVINGS_PLAN,IE0002XZSHO1,iShares MSCI World Swap PEA UCITS ETF,35.2113,5.68,"-200.00",0,EUR
+2026-02-06T08:30:00Z,SAVINGS_PLAN,IE0002XZSHO1,iShares MSCI World Swap PEA UCITS ETF,34.4234,5.81,"-200.00",0,EUR
+2026-03-02T10:01:10Z,SAVEBACK,IE0002XZSHO1,iShares MSCI World Swap PEA UCITS ETF,1.2,5.75,"-6.90",0,EUR
+2026-05-14T15:42:03Z,SELL,IE0002XZSHO1,iShares MSCI World Swap PEA UCITS ETF,10,6.02,"60.20",1,EUR

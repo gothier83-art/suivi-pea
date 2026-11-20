@@ -1,0 +1,6 @@
+# EXEMPLE INVENTÉ pour les tests — format supposé Bourse Direct, non vérifié avec un vrai relevé
+Date;Sens;Libellé;ISIN;Quantité;Cours;Montant
+05/01/2026;Achat Comptant;AMUNDI PEA S&P 500 UCITS ETF;FR0011871128;10;45,20;452,00
+05/03/2026;Achat Comptant;AMUNDI PEA S&P 500 UCITS ETF;FR0011871128;10;46,90;469,00
+12/05/2026;Frais de tenue;FRAIS;;;;-3,00
+30/06/2026;Dividende;AMUNDI CAC 40 UCITS ETF DIST;FR0007052782;;;8,75

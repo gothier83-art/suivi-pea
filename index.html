@@ -4,248 +4,296 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d4ed8">
-<title>Suivi de PEA — prototype</title>
+<title>Suivi de PEA</title>
+<meta name="description" content="Suivre son PEA simplement : achats, ventes, dividendes, éligibilité PEA des ETF. Tout reste sur le téléphone.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Suivi PEA">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--ink:#1a1f2b;--mute:#5b6577;--acc:#1d4ed8;--acc2:#e8eefc;--line:#dde2ea;--val:#c2410c;--ok:#15803d;--ko:#b91c1c;--warn:#a16207}
-@media (prefers-color-scheme:dark){:root{--bg:#10131a;--card:#1a1f2a;--ink:#e7eaf0;--mute:#9aa3b5;--acc:#7aa2ff;--acc2:#1e2a45;--line:#2a3140;--val:#fb923c;--ok:#4ade80;--ko:#f87171;--warn:#facc15}}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:520px;margin:0 auto;padding:16px 16px 96px}
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1a1f2b;--mute:#555f71;--acc:#1d4ed8;--acc2:#e8eefc;--line:#d3d9e3;--val:#b23a0a;--div:#047857;--ok:#15803d;--ko:#b91c1c;--warn:#8a5a00}
+@media (prefers-color-scheme:dark){:root{--bg:#10131a;--card:#1a1f2a;--ink:#e7eaf0;--mute:#a3acbd;--acc:#7aa2ff;--acc2:#1e2a45;--line:#343c4d;--val:#fb923c;--div:#34d399;--ok:#4ade80;--ko:#f87171;--warn:#facc15}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px 16px 104px}
 h1{font-size:20px;margin:4px 0 2px}.sub{color:var(--mute);font-size:13px;margin:0 0 14px}
+h2.lbl{margin:0;font-weight:400}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}
 .big{font-size:36px;font-weight:700;line-height:1.1}.lbl{color:var(--mute);font-size:13px}
-button{font:inherit;border:0;border-radius:12px;padding:12px 14px;background:var(--acc2);color:var(--ink);cursor:pointer}
+button{font:inherit;border:0;border-radius:12px;padding:12px 14px;min-height:44px;background:var(--acc2);color:var(--ink);cursor:pointer}
 button.main{background:var(--acc);color:#fff;font-weight:600;font-size:18px;width:100%;padding:16px}
 @media (prefers-color-scheme:dark){button.main{color:#0b1530}}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:0}
-input,select{font:inherit;width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[aria-invalid=true]{border:2px solid var(--ko)}
+input,select{font:inherit;width:100%;min-height:44px;padding:10px 11px;border:1px solid var(--mute);border-radius:10px;background:var(--bg);color:var(--ink)}
 label{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
 ul{list-style:none;padding:0;margin:8px 0 0}li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
-li button{padding:5px 10px;font-size:13px;flex:0 0 auto}
+li button{padding:6px 10px;font-size:14px;flex:0 0 auto;min-width:44px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav button{flex:1;min-width:0;background:none;font-size:12px;padding:10px 2px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}nav button.on{color:var(--acc);font-weight:700}
+nav button{flex:1;min-width:0;background:none;font-size:12px;padding:8px 2px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}nav button[aria-current=page]{color:var(--acc);font-weight:700}
 .est{font-size:13px;color:var(--mute)}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{padding:8px 12px;font-size:14px}
-.hide{display:none}.bar{height:8px;border-radius:6px;background:var(--acc2);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
-.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;max-width:90%;text-align:center}.toast.on{opacity:1}
+.hide{display:none!important}.bar{height:8px;border-radius:6px;background:var(--acc2);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
 a{color:var(--acc)}
 .b{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:2px 7px;white-space:nowrap}
 .b.ok{color:var(--ok);border:1px solid var(--ok)}.b.ko{color:var(--ko);border:1px solid var(--ko)}.b.nv{color:var(--warn);border:1px solid var(--warn)}
-.pos{display:block}.pos .row{margin-top:6px}.pos input{padding:8px}
+.pos{display:block}.pos .row{margin-top:6px}.pos .row button{min-width:60px}
 .t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .res{border-radius:12px;padding:12px;margin-top:10px;background:var(--bg);border:1px solid var(--line)}
-.leg{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:6px}.leg i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:6px}.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
 svg text{font:11px system-ui,sans-serif;fill:var(--mute)}
 .plus{color:var(--ok)}.moins{color:var(--ko)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin:8px 0 0}
+.seg label{flex:1;margin:0;text-align:center;font-size:15px;color:var(--ink);border-radius:9px;min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg input:checked+span{font-weight:700}.seg label:has(input:checked){background:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){.seg label:has(input:checked){color:#0b1530}}
+.seg label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:10px}.grid2 b{display:block;font-size:17px}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:4px}.tag.a{background:var(--acc2);color:var(--acc)}.tag.v{background:var(--acc2);color:var(--val)}.tag.d{background:var(--acc2);color:var(--div)}
 </style>
 </head>
 <body>
 <main>
   <h1>Suivi de PEA</h1>
-  <p class="sub">Prototype · tout reste sur ce téléphone · sans compte · sans connexion bancaire</p>
+  <p class="sub">Tout reste sur ce téléphone · sans compte · sans connexion bancaire</p>
 
   <!-- ACCUEIL -->
-  <section id="v-accueil">
+  <section id="v-accueil" aria-labelledby="t-accueil">
+    <h2 id="t-accueil" class="sr">Accueil</h2>
     <div class="card">
-      <div class="lbl">Valeur estimée du PEA</div>
-      <div class="big" id="hValeur">—</div>
+      <div class="lbl" id="l-valeur">Valeur estimée du PEA</div>
+      <div class="big" id="hValeur" aria-describedby="l-valeur">—</div>
       <div class="est" id="hEcart"></div>
-      <div class="row" style="margin-top:10px">
-        <div><div class="lbl">Total versé</div><div style="font-weight:700;font-size:18px" id="hVerse">0 €</div></div>
-        <div><div class="lbl">Achats notés</div><div style="font-weight:700;font-size:18px" id="hNb">0</div></div>
+      <div class="grid2">
+        <div><span class="lbl">Total acheté</span><b id="hAchat">0 €</b></div>
+        <div><span class="lbl">Ventes</span><b id="hVente">0 €</b></div>
+        <div><span class="lbl">Dividendes reçus</span><b id="hDiv">0 €</b></div>
+        <div><span class="lbl">Opérations notées</span><b id="hNb">0</b></div>
       </div>
-      <div class="lbl" style="margin-top:10px">Plafond des versements PEA : <span id="hPlaf"></span></div>
-      <div class="bar" style="margin-top:4px"><i id="hPlafBar" style="width:0"></i></div>
+      <div class="lbl" style="margin-top:10px" id="l-plaf">Repère plafond PEA (150 000 € de versements) : <span id="hPlaf"></span></div>
+      <div class="bar" style="margin-top:4px" role="progressbar" aria-labelledby="l-plaf" aria-valuemin="0" aria-valuemax="150000" id="hPlafBarW"><i id="hPlafBar" style="width:0"></i></div>
+      <div class="est" style="margin-top:4px">Approximation : total des achats moins les ventes. Le vrai plafond porte sur l'argent versé sur le PEA.</div>
     </div>
     <div class="card">
       <button class="main" id="hRefaire">+ Nouveau versement</button>
-      <div class="row" style="margin-top:8px"><button data-v="saisir" id="hAutre">Autre montant ou autre ETF</button></div>
-      <div class="est" id="hRefaireInfo" style="margin-top:6px"></div>
+      <div class="row" style="margin-top:8px"><button data-v="saisir" id="hAutre">Autre opération (achat, vente, dividende)</button></div>
+      <p class="est" id="hRefaireInfo" style="margin:6px 0 0"></p>
     </div>
     <div class="card">
-      <div class="lbl">Évolution dans le temps</div>
+      <h2 class="lbl">Évolution dans le temps</h2>
       <div id="graph"></div>
-      <div class="leg"><span><i style="background:var(--acc)"></i>Versements cumulés</span><span><i style="background:var(--val)"></i>Valeur estimée</span></div>
-      <div class="est" style="margin-top:6px">La valeur est calculée avec les cours que tu as notés (prix d'achat ou dernier cours saisi). Ce n'est pas un cours en direct.</div>
+      <div class="leg" aria-hidden="true"><span><i style="background:var(--acc)"></i>Investi net (achats − ventes)</span><span><i style="background:var(--val)"></i>Valeur estimée</span><span><i style="background:var(--div)"></i>Dividendes cumulés</span></div>
+      <p class="est" style="margin:6px 0 0">La valeur est calculée avec les cours que tu as notés (prix d'achat ou de vente, ou dernier cours saisi). Ce n'est pas un cours en direct.</p>
     </div>
     <div class="card">
-      <div class="lbl">Mes lignes · mets à jour le dernier cours à la main</div>
+      <h2 class="lbl">Mes lignes · mets à jour le dernier cours à la main</h2>
       <ul id="hLignes"></ul>
     </div>
     <div class="card">
-      <div class="lbl">Derniers achats</div>
+      <h2 class="lbl">Dernières opérations</h2>
       <ul id="hOps"></ul>
     </div>
   </section>
 
   <!-- SAISIR -->
-  <section id="v-saisir" class="hide">
+  <section id="v-saisir" class="hide" aria-labelledby="sTitre">
     <div class="card">
-      <div class="lbl" id="sTitre">Nouveau versement / achat</div>
-      <div class="chips" id="sRecents"></div>
+      <h2 class="lbl" id="sTitre">Nouvelle opération</h2>
+      <fieldset style="border:0;padding:0;margin:0">
+        <legend class="sr">Type d'opération</legend>
+        <div class="seg">
+          <label><input type="radio" name="sType" value="achat" checked><span>Achat</span></label>
+          <label><input type="radio" name="sType" value="vente"><span>Vente</span></label>
+          <label><input type="radio" name="sType" value="dividende"><span>Dividende</span></label>
+        </div>
+      </fieldset>
+      <div class="chips" id="sRecents" aria-label="ETF récents"></div>
       <label for="sEtf">ETF (nom, mnémonique ou ISIN)</label>
       <input id="sEtf" list="lEtf" placeholder="Ex. : CW8, WPEA, ESE…" autocomplete="off">
       <datalist id="lEtf"></datalist>
       <label for="sIsin">ISIN</label>
-      <input id="sIsin" placeholder="Ex. : LU1681043599" autocomplete="off" autocapitalize="characters" maxlength="12">
-      <div id="sElig" class="est" style="margin-top:6px"></div>
+      <input id="sIsin" placeholder="Ex. : LU1681043599" autocomplete="off" autocapitalize="characters" maxlength="12" aria-describedby="sElig">
+      <div id="sElig" class="est" style="margin-top:6px" aria-live="polite"></div>
       <div class="row">
         <div><label for="sDate">Date</label><input id="sDate" type="date"></div>
-        <div><label for="sMontant">Montant (€)</label><input id="sMontant" type="text" inputmode="decimal" placeholder="200"></div>
+        <div><label for="sMontant" id="lMontant">Montant payé (€)</label><input id="sMontant" type="text" inputmode="decimal" placeholder="200" aria-describedby="sAideMontant"></div>
       </div>
-      <div class="row">
-        <div><label for="sQte">Quantité (parts)</label><input id="sQte" type="text" inputmode="decimal" placeholder="Ex. : 0,5 ou 3"></div>
-        <div><label>Prix par part</label><div id="sPrix" style="padding:11px 0;font-weight:700">—</div></div>
+      <div class="row" id="sQteBloc">
+        <div><label for="sQte" id="lQte">Quantité achetée (parts)</label><input id="sQte" type="text" inputmode="decimal" placeholder="Ex. : 0,5 ou 3"></div>
+        <div><span class="lbl" style="display:block;margin:8px 0 4px">Prix par part</span><div id="sPrix" style="padding:10px 0;font-weight:700" aria-live="polite">—</div></div>
       </div>
-      <div class="est" style="margin:6px 0 10px">Le montant inclut les frais de courtage si tu veux les suivre.</div>
+      <p class="est" id="sAideMontant" style="margin:6px 0 10px">Le montant inclut les frais de courtage si tu veux les suivre.</p>
       <button class="main" id="sOk">Enregistrer</button>
       <div class="row" style="margin-top:8px"><button id="sAnnul" class="hide">Annuler la modification</button></div>
     </div>
   </section>
 
   <!-- ETF / ÉLIGIBILITÉ -->
-  <section id="v-etf" class="hide">
+  <section id="v-etf" class="hide" aria-labelledby="t-etf">
     <div class="card">
-      <div class="lbl">Cet ETF est-il éligible au PEA ?</div>
+      <h2 class="lbl" id="t-etf"><label for="eIsin" style="margin:0">Cet ETF est-il éligible au PEA ?</label></h2>
       <input id="eIsin" placeholder="Tape un ISIN ou un nom (ex. : IE0002XZSHO1)" autocomplete="off" autocapitalize="characters" style="margin-top:6px">
-      <div id="eRes"></div>
-      <div class="est" style="margin-top:10px">Liste intégrée de <span id="eNb"></span> ETF courants, relevée le 20/11/2026. Elle peut changer : vérifie toujours le DIC (document d'informations clés) de l'émetteur avant d'acheter. Cette page donne un fait, pas un conseil d'achat.</div>
+      <div id="eRes" aria-live="polite"></div>
+      <p class="est" style="margin:10px 0 0">Liste intégrée de <span id="eNb"></span> ETF courants, relevée le 20/11/2026. Elle peut changer : vérifie toujours le DIC (document d'informations clés) de l'émetteur avant d'acheter. Cette page donne un fait, pas un conseil d'achat.</p>
     </div>
     <div class="card">
-      <div class="lbl">Tous les ETF de la liste</div>
+      <h2 class="lbl">Tous les ETF de la liste</h2>
       <ul id="eListe"></ul>
     </div>
   </section>
 
   <!-- DONNÉES -->
-  <section id="v-donnees" class="hide">
+  <section id="v-donnees" class="hide" aria-labelledby="t-don">
+    <h2 id="t-don" class="sr">Données</h2>
     <div class="card">
-      <div class="lbl">Fichier CSV (Excel, Numbers, Google Sheets)</div>
-      <div class="row" style="margin-top:8px"><button id="dCsv">Exporter en CSV</button><button id="dCsvImp">Importer un CSV</button></div>
-      <input id="dCsvFile" type="file" accept=".csv,.txt,text/csv" class="hide">
-      <div class="est" style="margin-top:8px">Format accepté : une ligne par achat, colonnes <b>date ; isin ; nom ; montant ; quantite</b> (séparateur « ; » ou « , »). Dates au format 15/01/2026 ou 2026-01-15. Les lignes déjà présentes sont ignorées.</div>
-      <div class="est" id="dInfo" style="margin-top:6px"></div>
+      <h3 class="lbl" style="margin:0;font-weight:400">Importer le relevé de mon courtier (CSV)</h3>
+      <div class="row" style="margin-top:8px"><button id="dReleve">Choisir le fichier du courtier</button></div>
+      <input id="dReleveFile" type="file" accept=".csv,.txt,.tsv,text/csv" class="hide">
+      <p class="est" style="margin:8px 0 0">Reconnaît les exports de Boursorama, Fortuneo, Trade Republic, Bourse Direct et CIC, ou tout fichier avec des colonnes date, opération, ISIN, quantité, montant. Les achats, ventes et dividendes sont repris ; les versements et frais sont ignorés ; les doublons aussi. Le fichier est lu sur ton téléphone, rien n'est envoyé.</p>
+      <p class="est" style="margin:6px 0 0">Formats encore à confirmer avec de vrais relevés : vérifie le résultat après l'import.</p>
+      <div class="est" id="dInfo" style="margin-top:6px" role="status"></div>
     </div>
     <div class="card">
-      <div class="lbl">Sauvegarde complète (achats + cours notés)</div>
+      <h3 class="lbl" style="margin:0;font-weight:400">Mon fichier CSV (Excel, Numbers, Google Sheets)</h3>
+      <div class="row" style="margin-top:8px"><button id="dCsv">Exporter en CSV</button><button id="dCsvImp">Importer un CSV</button></div>
+      <input id="dCsvFile" type="file" accept=".csv,.txt,text/csv" class="hide">
+      <p class="est" style="margin:8px 0 0">Colonnes : <b>date ; type ; isin ; nom ; montant ; quantite</b> (type = achat, vente ou dividende ; sans colonne type, chaque ligne est un achat). Dates au format 15/01/2026 ou 2026-01-15.</p>
+    </div>
+    <div class="card">
+      <h3 class="lbl" style="margin:0;font-weight:400">Sauvegarde complète (opérations + cours notés)</h3>
       <div class="row" style="margin-top:8px"><button id="dJson">Sauvegarder</button><button id="dJsonImp">Restaurer</button></div>
       <input id="dJsonFile" type="file" accept=".json,application/json" class="hide">
-      <div class="est" style="margin-top:8px">Tes données restent sur ce téléphone. Pense à sauvegarder de temps en temps.</div>
+      <p class="est" style="margin:8px 0 0">Tes données restent sur ce téléphone. Pense à sauvegarder de temps en temps.</p>
     </div>
     <div class="card">
       <button id="dRaz">Tout effacer</button>
     </div>
     <div class="card est">
       <b>À savoir.</b> Cette appli n'est pas un conseil en investissement. Elle affiche seulement ce que tu as saisi et des faits publics (éligibilité au PEA, avec la source). Elle ne se connecte à aucune banque ni à aucun courtier. Aucune publicité, aucun produit mis en avant.
-      <br><br>Plafond des versements PEA : 150 000 € (<a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F2385" target="_blank" rel="noopener">Service-Public</a>).
+      <br><br>Plafond des versements PEA : 150 000 € (<a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F2385" target="_blank" rel="noopener">Service-Public<span class="sr"> (nouvelle fenêtre)</span></a>).
     </div>
   </section>
 </main>
 
-<nav>
-  <button data-v="accueil" class="on">🏠 Accueil</button>
-  <button data-v="saisir">➕ Saisir</button>
-  <button data-v="etf">✅ ETF PEA</button>
-  <button data-v="donnees">💾 Données</button>
+<nav aria-label="Navigation principale">
+  <button data-v="accueil" aria-current="page"><span aria-hidden="true">🏠 </span>Accueil</button>
+  <button data-v="saisir"><span aria-hidden="true">➕ </span>Saisir</button>
+  <button data-v="etf"><span aria-hidden="true">✅ </span>ETF PEA</button>
+  <button data-v="donnees"><span aria-hidden="true">💾 </span>Données</button>
 </nav>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="etfs.js"></script>
+<script src="courtiers.js"></script>
 <script>
 (function(){
   var KEY='suivipea.v1', PLAFOND=150000, mem=null;
-  function vide(){return {v:1,ops:[],cours:{}}}
-  function load(){try{var s=localStorage.getItem(KEY);if(s){var d=JSON.parse(s);if(d&&d.ops)return d}}catch(e){}return mem||vide()}
+  var NOMS={achat:'Achat',vente:'Vente',dividende:'Dividende'};
+  function vide(){return {v:2,ops:[],cours:{}}}
+  function nettoie(d){d.ops=(d.ops||[]).map(function(o){if(!o.type)o.type='achat';if(o.type==='dividende')o.qte=0;return o});d.cours=d.cours||{};d.v=2;return d}
+  function load(){try{var s=localStorage.getItem(KEY);if(s){var d=JSON.parse(s);if(d&&d.ops)return nettoie(d)}}catch(e){}return mem||vide()}
   function save(){mem=db;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
   var db=load(), editId=null;
   function $(id){return document.getElementById(id)}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},2200)}
+  function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},2600)}
   function auj(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function eur(v,dec){return (v<0?'−':'')+Math.abs(v).toLocaleString('fr-FR',{minimumFractionDigits:dec==null?2:dec,maximumFractionDigits:dec==null?2:dec})+' €'}
   function nb(v,d){return v.toLocaleString('fr-FR',{maximumFractionDigits:d==null?4:d})}
   function dFr(iso){var p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
-  function num(s){if(s==null)return NaN;s=String(s).replace(/[\s €]/g,'');if(s.indexOf(',')>=0&&s.indexOf('.')>=0)s=s.replace(/\./g,'');return parseFloat(s.replace(',','.'))}
+  var num=Releve.num, isinValide=Releve.isinValide;
   function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+  function erreur(id,msg){var e=$(id);e.setAttribute('aria-invalid','true');toast(msg);e.focus()}
+  document.addEventListener('input',function(ev){if(ev.target.removeAttribute)ev.target.removeAttribute('aria-invalid')});
+  function typeSaisi(){return document.querySelector('input[name=sType]:checked').value}
 
   /* ---------- ISIN et éligibilité ---------- */
   function isinFormat(s){return /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(s)}
-  function isinValide(s){if(!isinFormat(s))return false;var d='';for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);d+=c>=65?String(c-55):s[i]}
-    var sum=0,dbl=false;for(var j=d.length-1;j>=0;j--){var n=+d[j];if(dbl){n*=2;if(n>9)n-=9}sum+=n;dbl=!dbl}return sum%10===0}
   function trouve(isin){isin=(isin||'').toUpperCase();for(var i=0;i<ETFS.length;i++)if(ETFS[i].isin===isin)return ETFS[i];return null}
   function chercheTexte(q){q=(q||'').trim().toUpperCase();if(!q)return null;
     var e=trouve(q);if(e)return e;
     for(var i=0;i<ETFS.length;i++){if(ETFS[i].tick===q)return ETFS[i]}
     var m=q.match(/^([A-Z0-9]+)\s+—/);if(m)for(var k=0;k<ETFS.length;k++){if(ETFS[k].tick===m[1])return ETFS[k]}
     return null}
-  function badge(isin){var e=trouve(isin);if(!e)return '<span class="b nv">PEA ? non vérifié</span>';return e.pea?'<span class="b ok">PEA ✓</span>':'<span class="b ko">PEA ✗</span>'}
+  function badge(isin){var e=trouve(isin);if(!e)return '<span class="b nv">PEA ? non vérifié</span>';return e.pea?'<span class="b ok">PEA ✓<span class="sr"> éligible</span></span>':'<span class="b ko">PEA ✗<span class="sr"> non éligible</span></span>'}
   function verdict(q){
     q=(q||'').trim();if(!q)return '';
     var up=q.toUpperCase(),e=chercheTexte(up);
     if(!e&&up.length>=3){var l=ETFS.filter(function(x){return (x.nom.toUpperCase().indexOf(up)>=0)||(x.tick.indexOf(up)===0)});if(l.length===1)e=l[0];
       else if(l.length>1&&!isinFormat(up))return '<div class="res">'+l.length+' ETF trouvés : '+l.map(function(x){return '<a href="#" data-pick="'+x.isin+'">'+esc(x.tick)+'</a>'}).join(', ')+'</div>'}
-    if(e){var s='<div class="res"><div style="font-weight:700">'+esc(e.tick)+' · '+esc(e.nom)+'</div><div class="est">'+e.isin+'</div><div style="margin:8px 0;font-size:18px;font-weight:700" class="'+(e.pea?'plus':'moins')+'">'+(e.pea?'✓ Éligible au PEA':'✗ Non éligible au PEA')+'</div>'+
-      '<div class="est">Preuve : '+esc(e.preuve)+'<br>Source : <a href="'+e.src.url+'" target="_blank" rel="noopener">'+esc(e.src.nom)+'</a></div></div>';return s}
+    if(e){return '<div class="res"><div style="font-weight:700">'+esc(e.tick)+' · '+esc(e.nom)+'</div><div class="est">'+e.isin+'</div><div style="margin:8px 0;font-size:18px;font-weight:700" class="'+(e.pea?'plus':'moins')+'">'+(e.pea?'✓ Éligible au PEA':'✗ Non éligible au PEA')+'</div>'+
+      '<div class="est">Preuve : '+esc(e.preuve)+'<br>Source : <a href="'+e.src.url+'" target="_blank" rel="noopener">'+esc(e.src.nom)+'<span class="sr"> (nouvelle fenêtre)</span></a></div></div>'}
     if(isinFormat(up)){return '<div class="res">'+(isinValide(up)?'<div style="font-weight:700;color:var(--warn)">? Non vérifié</div><div class="est">ISIN correct, mais cet ETF n\'est pas dans notre petite liste. Regarde son DIC (document d\'informations clés) sur le site de l\'émetteur : la mention « éligible au PEA » doit y figurer.</div>':'<div style="font-weight:700;color:var(--ko)">ISIN incorrect</div><div class="est">Le dernier chiffre (clé de contrôle) ne correspond pas. Vérifie la saisie.</div>')+'</div>'}
     if(up.length>=12)return '<div class="res est">Un ISIN fait 12 caractères : 2 lettres de pays, 9 caractères, 1 chiffre de contrôle.</div>';
     return ''}
 
   /* ---------- Calculs ---------- */
   function opsTriees(){return db.ops.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0})}
-  function prixA(isin,date){ // dernier prix connu à cette date : cours saisis ou prix d'achat
+  function prixA(isin,date){ // dernier prix connu à cette date : cours saisis, prix d'achat ou de vente
     var best=null;
-    db.ops.forEach(function(o){if(o.isin===isin&&o.date<=date&&o.qte>0&&(!best||o.date>=best.date))best={date:o.date,prix:o.montant/o.qte}});
+    db.ops.forEach(function(o){if(o.isin===isin&&o.type!=='dividende'&&o.date<=date&&o.qte>0&&(!best||o.date>=best.date))best={date:o.date,prix:o.montant/o.qte}});
     (db.cours[isin]||[]).forEach(function(c){if(c.date<=date&&(!best||c.date>=best.date))best={date:c.date,prix:c.prix}});
     return best}
-  function lignes(){var m={};db.ops.forEach(function(o){var l=m[o.isin]||(m[o.isin]={isin:o.isin,nom:o.nom,qte:0,verse:0});l.qte+=o.qte;l.verse+=o.montant;if(o.nom)l.nom=o.nom});
-    return Object.keys(m).map(function(k){var l=m[k];l.p=prixA(k,'9999-12-31');l.valeur=l.p?l.qte*l.p.prix:0;return l}).sort(function(a,b){return b.valeur-a.valeur})}
+  function detenu(isin,sauf){var q=0;db.ops.forEach(function(o){if(o.isin!==isin||o.id===sauf)return;if(o.type==='achat')q+=o.qte;else if(o.type==='vente')q-=o.qte});return q}
+  function lignes(){var m={};db.ops.forEach(function(o){var l=m[o.isin]||(m[o.isin]={isin:o.isin,nom:o.nom,qte:0,qAch:0,achat:0,vente:0,div:0});
+      if(o.type==='achat'){l.qte+=o.qte;l.qAch+=o.qte;l.achat+=o.montant}else if(o.type==='vente'){l.qte-=o.qte;l.vente+=o.montant}else l.div+=o.montant;if(o.nom&&o.type!=='dividende')l.nom=o.nom});
+    return Object.keys(m).map(function(k){var l=m[k];if(Math.abs(l.qte)<1e-6)l.qte=0;l.p=prixA(k,'9999-12-31');l.valeur=l.p?l.qte*l.p.prix:0;return l}).sort(function(a,b){return b.valeur-a.valeur})}
+  function totaux(){var t={achat:0,vente:0,div:0,valeur:0,manque:false};db.ops.forEach(function(o){t[o.type==='dividende'?'div':o.type]+=o.montant});
+    lignes().forEach(function(l){t.valeur+=l.valeur;if(l.qte>0&&!l.p)t.manque=true});t.gain=t.valeur+t.vente+t.div-t.achat;return t}
   function serie(){
     var dates={};db.ops.forEach(function(o){dates[o.date]=1});Object.keys(db.cours).forEach(function(k){(db.cours[k]||[]).forEach(function(c){dates[c.date]=1})});
     if(db.ops.length)dates[auj()]=1;
-    var ds=Object.keys(dates).sort(),os=opsTriees(),isins={};db.ops.forEach(function(o){isins[o.isin]=1});
+    var ds=Object.keys(dates).sort(),os=opsTriees();
     var first=os.length?os[0].date:null;
-    return ds.filter(function(d){return first&&d>=first}).map(function(d){var verse=0,q={};
-      os.forEach(function(o){if(o.date<=d){verse+=o.montant;q[o.isin]=(q[o.isin]||0)+o.qte}});
-      var val=0;Object.keys(q).forEach(function(k){var p=prixA(k,d);if(p)val+=q[k]*p.prix});
-      return {d:d,verse:verse,val:val}})}
+    return ds.filter(function(d){return first&&d>=first}).map(function(d){var inv=0,div=0,q={};
+      os.forEach(function(o){if(o.date>d)return;if(o.type==='achat'){inv+=o.montant;q[o.isin]=(q[o.isin]||0)+o.qte}else if(o.type==='vente'){inv-=o.montant;q[o.isin]=(q[o.isin]||0)-o.qte}else div+=o.montant});
+      var val=0;Object.keys(q).forEach(function(k){if(q[k]<=1e-9)return;var p=prixA(k,d);if(p)val+=q[k]*p.prix});
+      return {d:d,inv:inv,val:val,div:div}})}
 
   /* ---------- Graphique (SVG fait main) ---------- */
   function graph(){
     var s=serie(),W=340,H=190,L=46,R=8,T=10,B=24;
-    if(s.length<1){$('graph').innerHTML='<div class="est" style="padding:24px 0;text-align:center">Le graphique apparaîtra après ton premier achat.</div>';return}
+    if(s.length<1){$('graph').innerHTML='<p class="est" style="padding:24px 0;text-align:center;margin:0">Le graphique apparaîtra après ta première opération.</p>';return}
     var t0=Date.parse(s[0].d),t1=Date.parse(s[s.length-1].d);if(t1===t0)t1=t0+86400000;
-    var mx=0;s.forEach(function(p){mx=Math.max(mx,p.verse,p.val)});mx=mx*1.05||1;var pas=mx/4,p10=Math.pow(10,Math.floor(Math.log10(pas))),f=pas/p10;pas=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p10;mx=pas*4;
-    function x(d){return L+(Date.parse(d)-t0)/(t1-t0)*(W-L-R)}function y(v){return T+(1-v/mx)*(H-T-B)}
-    var pv='',pval='';
-    s.forEach(function(p,i){var X=x(p.d).toFixed(1);pv+=(i?' H'+X+' V':'M'+X+' ')+y(p.verse).toFixed(1);pval+=(i?' L':'M')+X+' '+y(p.val).toFixed(1)});
-    var g='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Évolution des versements cumulés et de la valeur estimée">';
-    for(var k=0;k<=4;k++){var v=mx/4*k,Y=y(v).toFixed(1);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y+'" y2="'+Y+'" stroke="var(--line)"/><text x="'+(L-4)+'" y="'+(+Y+4)+'" text-anchor="end">'+(v>=1000?nb(v/1000,1)+' k':Math.round(v))+'</text>'}
-    g+='<text x="'+L+'" y="'+(H-6)+'">'+dFr(s[0].d)+'</text><text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+dFr(s[s.length-1].d)+'</text>';
-    g+='<path d="'+pv+'" fill="none" stroke="var(--acc)" stroke-width="2.5"/><path d="'+pval+'" fill="none" stroke="var(--val)" stroke-width="2.5" stroke-linejoin="round"/>';
-    var lp=s[s.length-1];g+='<circle cx="'+x(lp.d)+'" cy="'+y(lp.val)+'" r="3.5" fill="var(--val)"/></svg>';
+    var mx=0,mn=0;s.forEach(function(p){mx=Math.max(mx,p.inv,p.val,p.div);mn=Math.min(mn,p.inv)});
+    mx=mx*1.05||1;var pas=(mx-mn)/4,p10=Math.pow(10,Math.floor(Math.log10(pas))),f=pas/p10;pas=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p10;mn=Math.floor(mn/pas)*pas;mx=mn+pas*4;
+    function x(d){return L+(Date.parse(d)-t0)/(t1-t0)*(W-L-R)}function y(v){return T+(1-(v-mn)/(mx-mn))*(H-T-B)}
+    function esc2(k){var p='';s.forEach(function(pt,i){var X=x(pt.d).toFixed(1);p+=(i?' H'+X+' V':'M'+X+' ')+y(pt[k]).toFixed(1)});return p}
+    var pval='';s.forEach(function(p,i){pval+=(i?' L':'M')+x(p.d).toFixed(1)+' '+y(p.val).toFixed(1)});
+    var lp=s[s.length-1];
+    var resume='Du '+dFr(s[0].d)+' au '+dFr(lp.d)+' : investi net '+eur(lp.inv,0)+', valeur estimée '+eur(lp.val,0)+', dividendes cumulés '+eur(lp.div,0)+'.';
+    var g='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Graphique. '+esc(resume)+'">';
+    for(var k=0;k<=4;k++){var v=mn+pas*k,Y=y(v).toFixed(1);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y+'" y2="'+Y+'" stroke="var(--line)"/><text x="'+(L-4)+'" y="'+(+Y+4)+'" text-anchor="end">'+(Math.abs(v)>=1000?nb(v/1000,1)+' k':Math.round(v))+'</text>'}
+    g+='<text x="'+L+'" y="'+(H-6)+'">'+dFr(s[0].d)+'</text><text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+dFr(lp.d)+'</text>';
+    g+='<path d="'+esc2('div')+'" fill="none" stroke="var(--div)" stroke-width="2" stroke-dasharray="5 3"/>';
+    g+='<path d="'+esc2('inv')+'" fill="none" stroke="var(--acc)" stroke-width="2.5"/><path d="'+pval+'" fill="none" stroke="var(--val)" stroke-width="2.5" stroke-linejoin="round"/>';
+    g+='<circle cx="'+x(lp.d)+'" cy="'+y(lp.val)+'" r="3.5" fill="var(--val)"/></svg>';
     $('graph').innerHTML=g}
 
   /* ---------- Affichage ---------- */
-  function dernierOp(){var o=opsTriees();return o.length?o[o.length-1]:null}
-  function rendre(){
-    var ls=lignes(),verse=0,val=0,manque=false;ls.forEach(function(l){verse+=l.verse;val+=l.valeur;if(!l.p)manque=true});
-    $('hVerse').textContent=eur(verse,0);$('hNb').textContent=db.ops.length;
-    $('hValeur').textContent=db.ops.length?eur(val):'—';
-    var ec=val-verse;$('hEcart').innerHTML=db.ops.length&&verse?'<span class="'+(ec>=0?'plus':'moins')+'">'+(ec>=0?'+':'')+eur(ec)+' ('+(ec>=0?'+':'')+nb(ec/verse*100,1)+' %)</span> par rapport aux versements · estimation'+(manque?' · certains cours manquent':''):'Commence par saisir ton premier achat.';
-    $('hPlaf').textContent=eur(verse,0)+' sur '+eur(PLAFOND,0);$('hPlafBar').style.width=Math.min(100,verse/PLAFOND*100)+'%';
-    var d=dernierOp();
-    if(d){$('hRefaire').textContent='+ '+eur(d.montant,0)+' sur '+(etiq(d.isin,d.nom));$('hRefaireInfo').textContent='Une touche : même montant que ton dernier achat, à la date du jour. La quantité est estimée avec le dernier cours connu ; tu peux la corriger ensuite.'}
-    else{$('hRefaire').textContent='+ Premier versement';$('hRefaireInfo').textContent=''}
-    $('hLignes').innerHTML=ls.length?ls.map(function(l){var p=l.p;return '<li class="pos"><div class="row" style="margin:0"><span class="t"><b>'+esc(etiq(l.isin,l.nom))+'</b> '+badge(l.isin)+'</span><span style="flex:0 0 auto;font-weight:700">'+(p?eur(l.valeur):'—')+'</span></div>'+
-      '<div class="est">'+nb(l.qte)+' parts · versé '+eur(l.verse)+' · prix moyen '+(l.qte?eur(l.verse/l.qte):'—')+'<br>Dernier cours : '+(p?eur(p.prix)+' le '+dFr(p.date):'aucun')+'</div>'+
-      '<div class="row"><input data-cours="'+l.isin+'" inputmode="decimal" placeholder="Cours du jour (€)"><button data-coursok="'+l.isin+'" style="flex:0 0 auto">OK</button></div></li>'}).join(''):'<li><span class="est">Aucune ligne pour l\'instant.</span></li>';
-    var os=opsTriees().reverse().slice(0,30);
-    $('hOps').innerHTML=os.length?os.map(function(o){return '<li><span class="t">'+dFr(o.date)+' · <b>'+esc(etiq(o.isin,o.nom))+'</b><br><span class="est">'+eur(o.montant)+' · '+nb(o.qte)+' parts'+(o.estime?' (qté estimée)':'')+'</span></span><span style="flex:0 0 auto"><button data-edit="'+o.id+'">✎</button> <button data-del="'+o.id+'">✕</button></span></li>'}).join(''):'<li><span class="est">Aucun achat.</span></li>';
-    graph();recents()}
+  function dernierAchat(){var o=opsTriees().filter(function(x){return x.type==='achat'});return o.length?o[o.length-1]:null}
   function etiq(isin,nom){var e=trouve(isin);return e?e.tick:(nom||isin)}
+  function rendre(){
+    var t=totaux(),ls=lignes();
+    $('hAchat').textContent=eur(t.achat,0);$('hVente').textContent=eur(t.vente,0);$('hDiv').textContent=eur(t.div);$('hNb').textContent=db.ops.length;
+    $('hValeur').textContent=db.ops.length?eur(t.valeur):'—';
+    $('hEcart').innerHTML=db.ops.length&&t.achat?'Gain estimé : <span class="'+(t.gain>=0?'plus':'moins')+'">'+(t.gain>=0?'+':'')+eur(t.gain)+' ('+(t.gain>=0?'+':'')+nb(t.gain/t.achat*100,1)+' %)</span><br>= valeur + ventes + dividendes − achats'+(t.manque?' · certains cours manquent':''):'Commence par saisir ta première opération.';
+    var net=Math.max(0,t.achat-t.vente);$('hPlaf').textContent=eur(net,0);$('hPlafBar').style.width=Math.min(100,net/PLAFOND*100)+'%';$('hPlafBarW').setAttribute('aria-valuenow',Math.round(net));$('hPlafBarW').setAttribute('aria-valuetext',eur(net,0)+' sur 150 000 €');
+    var d=dernierAchat();
+    if(d){$('hRefaire').textContent='+ '+eur(d.montant,0)+' sur '+etiq(d.isin,d.nom);$('hRefaire').setAttribute('aria-label','Ajouter un achat de '+eur(d.montant,0)+' sur '+etiq(d.isin,d.nom)+' aujourd\'hui');$('hRefaireInfo').textContent='Une touche : même montant que ton dernier achat, à la date du jour. La quantité est estimée avec le dernier cours connu ; tu peux la corriger ensuite.'}
+    else{$('hRefaire').textContent='+ Premier versement';$('hRefaire').removeAttribute('aria-label');$('hRefaireInfo').textContent=''}
+    var vis=ls.filter(function(l){return l.qte>0});
+    $('hLignes').innerHTML=vis.length?vis.map(function(l){var p=l.p,n=etiq(l.isin,l.nom);return '<li class="pos"><div class="row" style="margin:0"><span class="t"><b>'+esc(n)+'</b> '+badge(l.isin)+'</span><span style="flex:0 0 auto;font-weight:700">'+(p?eur(l.valeur):'—')+'</span></div>'+
+      '<div class="est">'+nb(l.qte)+' parts · prix moyen d\'achat '+(l.qAch?eur(l.achat/l.qAch):'—')+(l.div?' · dividendes '+eur(l.div):'')+'<br>Dernier cours : '+(p?eur(p.prix)+' le '+dFr(p.date):'aucun')+'</div>'+
+      '<div class="row"><input data-cours="'+l.isin+'" inputmode="decimal" placeholder="Cours du jour (€)" aria-label="Cours du jour de '+esc(n)+' en euros"><button data-coursok="'+l.isin+'" style="flex:0 0 auto" aria-label="Enregistrer le cours de '+esc(n)+'">OK</button></div></li>'}).join(''):'<li><span class="est">Aucune ligne pour l\'instant.</span></li>';
+    var os=opsTriees().reverse().slice(0,40);
+    $('hOps').innerHTML=os.length?os.map(function(o){var n=etiq(o.isin,o.nom),cl=o.type==='achat'?'a':o.type==='vente'?'v':'d',desc=NOMS[o.type]+' du '+dFr(o.date)+' sur '+n;
+      return '<li><span class="t"><span class="tag '+cl+'">'+NOMS[o.type]+'</span>'+dFr(o.date)+' · <b>'+esc(n)+'</b><br><span class="est">'+eur(o.montant)+(o.type!=='dividende'?' · '+nb(o.qte)+' parts'+(o.estime?' (qté estimée)':''):'')+'</span></span><span style="flex:0 0 auto"><button data-edit="'+o.id+'" aria-label="Modifier : '+esc(desc)+'">✎</button> <button data-del="'+o.id+'" aria-label="Supprimer : '+esc(desc)+'">✕</button></span></li>'}).join(''):'<li><span class="est">Aucune opération.</span></li>';
+    graph();recents()}
   function recents(){var vu={},out=[];opsTriees().reverse().forEach(function(o){if(!vu[o.isin]&&out.length<5){vu[o.isin]=1;out.push(o)}});
     $('sRecents').innerHTML=out.map(function(o){return '<button data-rec="'+o.isin+'">'+esc(etiq(o.isin,o.nom))+'</button>'}).join('')}
 
@@ -258,88 +306,82 @@ svg text{font:11px system-ui,sans-serif;fill:var(--mute)}
   $('sIsin').oninput=function(){this.value=this.value.toUpperCase();var e=trouve(this.value);if(e)$('sEtf').value=e.tick+' — '+e.nom;majElig()};
   function majPrix(){var m=num($('sMontant').value),q=num($('sQte').value);$('sPrix').textContent=(m>0&&q>0)?eur(m/q):'—'}
   $('sMontant').oninput=majPrix;$('sQte').oninput=majPrix;
-  function viderForm(){editId=null;$('sEtf').value='';$('sIsin').value='';$('sMontant').value='';$('sQte').value='';$('sDate').value=auj();$('sElig').innerHTML='';$('sPrix').textContent='—';$('sTitre').textContent='Nouveau versement / achat';$('sAnnul').classList.add('hide')}
+  function majType(){var t=typeSaisi();
+    $('lMontant').textContent=t==='achat'?'Montant payé (€)':t==='vente'?'Montant reçu (€)':'Dividende reçu (€)';
+    $('lQte').textContent=t==='vente'?'Quantité vendue (parts)':'Quantité achetée (parts)';
+    $('sQteBloc').classList.toggle('hide',t==='dividende');
+    $('sAideMontant').textContent=t==='achat'?'Le montant inclut les frais de courtage si tu veux les suivre.':t==='vente'?'Montant net reçu, après frais.':'Montant net versé sur le PEA.';
+    if(!editId)$('sTitre').textContent=t==='achat'?'Nouvel achat':t==='vente'?'Nouvelle vente':'Nouveau dividende'}
+  document.querySelectorAll('input[name=sType]').forEach(function(r){r.onchange=majType});
+  function choisirType(t){document.querySelector('input[name=sType][value='+t+']').checked=true;majType()}
+  function viderForm(){editId=null;$('sEtf').value='';$('sIsin').value='';$('sMontant').value='';$('sQte').value='';$('sDate').value=auj();$('sElig').innerHTML='';$('sPrix').textContent='—';$('sAnnul').classList.add('hide');choisirType('achat')}
   $('sAnnul').onclick=function(){viderForm()};
   $('sOk').onclick=function(){
-    var isin=$('sIsin').value.trim().toUpperCase(),m=num($('sMontant').value),q=num($('sQte').value),d=$('sDate').value||auj();
-    if(!isinFormat(isin)){toast('Indique un ISIN (12 caractères)');return}
-    if(!isinValide(isin)){toast('ISIN incorrect : vérifie la saisie');return}
-    if(!(m>0)){toast('Indique le montant en €');return}
-    if(!(q>0)){toast('Indique la quantité de parts');return}
+    var t=typeSaisi(),isin=$('sIsin').value.trim().toUpperCase(),m=num($('sMontant').value),q=t==='dividende'?0:num($('sQte').value),d=$('sDate').value||auj();
+    if(!isinFormat(isin)){erreur('sIsin','Indique un ISIN (12 caractères)');return}
+    if(!isinValide(isin)){erreur('sIsin','ISIN incorrect : vérifie la saisie');return}
+    if(!(m>0)){erreur('sMontant','Indique le montant en €');return}
+    if(t!=='dividende'&&!(q>0)){erreur('sQte','Indique la quantité de parts');return}
+    if(t==='vente'){var dispo=detenu(isin,editId);if(q>dispo+1e-6){erreur('sQte','Tu ne détiens que '+nb(Math.max(0,dispo))+' parts de cet ETF');return}}
     var e=trouve(isin),nom=e?e.nom:($('sEtf').value.trim()||isin);
-    var op={id:editId||uid(),date:d,isin:isin,nom:nom,montant:m,qte:q};
-    if(editId){db.ops=db.ops.map(function(o){return o.id===editId?op:o})}else db.ops.push(op);
-    var etaitEdit=!!editId;save();viderForm();rendre();va('accueil');toast(etaitEdit?'Achat modifié':'Achat enregistré')};
+    var op={id:editId||uid(),type:t,date:d,isin:isin,nom:nom,montant:m,qte:q};
+    var etaitEdit=!!editId;
+    if(etaitEdit){db.ops=db.ops.map(function(o){return o.id===editId?op:o})}else db.ops.push(op);
+    save();viderForm();rendre();va('accueil');toast(etaitEdit?'Opération modifiée':NOMS[t]+' enregistré'+(t==='vente'?'e':''))};
 
-  function refaire(){var d=dernierOp();if(!d){va('saisir');return}
+  function refaire(){var d=dernierAchat();if(!d){va('saisir');return}
     var p=prixA(d.isin,auj()),q=p?Math.round(d.montant/p.prix*10000)/10000:d.qte;
-    db.ops.push({id:uid(),date:auj(),isin:d.isin,nom:d.nom,montant:d.montant,qte:q,estime:true});save();rendre();
+    db.ops.push({id:uid(),type:'achat',date:auj(),isin:d.isin,nom:d.nom,montant:d.montant,qte:q,estime:true});save();rendre();
     if(navigator.vibrate)navigator.vibrate(15);toast(eur(d.montant,0)+' ajoutés sur '+etiq(d.isin,d.nom)+' · quantité estimée')}
   $('hRefaire').onclick=refaire;
 
-  /* ---------- Clics ---------- */
-  function va(v){document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
+  /* ---------- Navigation et clics ---------- */
+  function va(v){document.querySelectorAll('nav button').forEach(function(b){if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
     ['accueil','saisir','etf','donnees'].forEach(function(x){$('v-'+x).classList.toggle('hide',x!==v)});window.scrollTo(0,0)}
   document.addEventListener('click',function(ev){var t=ev.target.closest('[data-v],[data-del],[data-edit],[data-rec],[data-coursok],[data-pick]');if(!t)return;var d=t.dataset;
     if(d.v){if(d.v==='saisir'&&!editId&&!$('sDate').value)$('sDate').value=auj();va(d.v)}
-    if(d.del){if(t.dataset.ok){db.ops=db.ops.filter(function(o){return o.id!==d.del});save();rendre();toast('Achat supprimé')}else{t.dataset.ok=1;t.textContent='Sûr ?';setTimeout(function(){if(t.isConnected){delete t.dataset.ok;t.textContent='✕'}},3000)}}
+    if(d.del){if(t.dataset.ok){db.ops=db.ops.filter(function(o){return o.id!==d.del});save();rendre();toast('Opération supprimée')}else{t.dataset.ok=1;t.textContent='Sûr ?';var al=t.getAttribute('aria-label');t.setAttribute('aria-label','Confirmer : '+al);setTimeout(function(){if(t.isConnected){delete t.dataset.ok;t.textContent='✕';t.setAttribute('aria-label',al)}},3000)}}
     if(d.edit){var o=db.ops.filter(function(x){return x.id===d.edit})[0];if(!o)return;editId=o.id;var e=trouve(o.isin);
-      $('sEtf').value=e?e.tick+' — '+e.nom:o.nom;$('sIsin').value=o.isin;$('sDate').value=o.date;$('sMontant').value=String(o.montant).replace('.',',');$('sQte').value=String(o.qte).replace('.',',');
-      majElig();majPrix();$('sTitre').textContent='Modifier un achat';$('sAnnul').classList.remove('hide');va('saisir')}
+      choisirType(o.type||'achat');
+      $('sEtf').value=e?e.tick+' — '+e.nom:o.nom;$('sIsin').value=o.isin;$('sDate').value=o.date;$('sMontant').value=String(o.montant).replace('.',',');$('sQte').value=o.type==='dividende'?'':String(o.qte).replace('.',',');
+      majElig();majPrix();$('sTitre').textContent='Modifier : '+NOMS[o.type].toLowerCase();$('sAnnul').classList.remove('hide');va('saisir');$('sMontant').focus()}
     if(d.rec){var e2=trouve(d.rec);$('sIsin').value=d.rec;$('sEtf').value=e2?e2.tick+' — '+e2.nom:(db.ops.filter(function(x){return x.isin===d.rec})[0]||{}).nom||'';majElig();$('sMontant').focus()}
-    if(d.coursok){var inp=document.querySelector('[data-cours="'+d.coursok+'"]'),p=num(inp.value);if(!(p>0)){toast('Indique le cours en €');return}
-      var l=db.cours[d.coursok]||(db.cours[d.coursok]=[]),a=auj();db.cours[d.coursok]=l.filter(function(c){return c.date!==a});db.cours[d.coursok].push({date:a,prix:p});save();rendre();toast('Cours noté')}
-    if(d.pick){ev.preventDefault();$('eIsin').value=d.pick;$('eRes').innerHTML=verdict(d.pick)}
+    if(d.coursok){var inp=document.querySelector('[data-cours="'+d.coursok+'"]'),p=num(inp.value);if(!(p>0)){toast('Indique le cours en €');inp.focus();return}
+      var a=auj();db.cours[d.coursok]=(db.cours[d.coursok]||[]).filter(function(c){return c.date!==a});db.cours[d.coursok].push({date:a,prix:p});save();rendre();toast('Cours noté')}
+    if(d.pick){ev.preventDefault();$('eIsin').value=d.pick;$('eRes').innerHTML=verdict(d.pick);$('eIsin').focus()}
   });
 
   /* ---------- Page ETF ---------- */
   $('eNb').textContent=ETFS.length;
   $('eIsin').oninput=function(){$('eRes').innerHTML=verdict(this.value)};
-  $('eListe').innerHTML=ETFS.map(function(e){return '<li><span class="t"><b>'+esc(e.tick)+'</b> · '+esc(e.nom)+'<br><span class="est">'+e.isin+'</span></span><a href="#" data-pick="'+e.isin+'" style="flex:0 0 auto">'+badge(e.isin)+'</a></li>'}).join('');
+  $('eListe').innerHTML=ETFS.map(function(e){return '<li><span class="t"><b>'+esc(e.tick)+'</b> · '+esc(e.nom)+'<br><span class="est">'+e.isin+'</span></span><a href="#" data-pick="'+e.isin+'" style="flex:0 0 auto;padding:10px 0" aria-label="'+esc(e.tick)+' : '+(e.pea?'éligible':'non éligible')+' au PEA, voir la source">'+badge(e.isin)+'</a></li>'}).join('');
 
-  /* ---------- CSV ---------- */
+  /* ---------- Fichiers ---------- */
   function telecharge(nom,txt,type){try{var b=new Blob([txt],{type:type});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nom;document.body.appendChild(a);a.click();a.remove()}catch(e){}}
   function csvCell(s){s=String(s);return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
   function fr(v){return String(Math.round(v*10000)/10000).replace('.',',')}
   $('dCsv').onclick=function(){if(!db.ops.length){toast('Rien à exporter');return}
-    var l=['date;isin;nom;montant;quantite;prix_par_part;eligible_pea'];
-    opsTriees().forEach(function(o){var e=trouve(o.isin);l.push([dFr(o.date),o.isin,o.nom,fr(o.montant),fr(o.qte),fr(o.montant/o.qte),e?(e.pea?'oui':'non'):'non vérifié'].map(csvCell).join(';'))});
+    var l=['date;type;isin;nom;montant;quantite;prix_par_part;eligible_pea'];
+    opsTriees().forEach(function(o){var e=trouve(o.isin);l.push([dFr(o.date),o.type,o.isin,o.nom,fr(o.montant),fr(o.qte),o.qte>0?fr(o.montant/o.qte):'',e?(e.pea?'oui':'non'):'non vérifié'].map(csvCell).join(';'))});
     telecharge('suivi-pea-'+auj()+'.csv','﻿'+l.join('\r\n'),'text/csv;charset=utf-8');toast('CSV exporté')};
-  function decoupe(ligne,sep){var out=[],cur='',q=false;for(var i=0;i<ligne.length;i++){var c=ligne[i];
-      if(q){if(c==='"'){if(ligne[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
-      else if(c==='"')q=true;else if(c===sep){out.push(cur);cur=''}else cur+=c}
-    out.push(cur);return out.map(function(s){return s.trim()})}
-  function dateIso(s){s=(s||'').trim();var m;
-    if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
-    if((m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/))){var y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}
-    return null}
-  function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'')}
-  function importCsv(txt){
-    var lignesT=txt.replace(/^﻿/,'').split(/\r?\n/).filter(function(x){return x.trim()});if(!lignesT.length)return {ok:0,ko:0,dbl:0};
-    var h=lignesT[0],sep=h.indexOf(';')>=0?';':(h.indexOf('\t')>=0?'\t':',');
-    var cols=decoupe(h,sep).map(norm),idx={date:-1,isin:-1,nom:-1,montant:-1,qte:-1};
-    cols.forEach(function(c,i){if(idx.date<0&&c.indexOf('date')===0)idx.date=i;else if(idx.isin<0&&c.indexOf('isin')>=0)idx.isin=i;
-      else if(idx.nom<0&&(c==='nom'||c==='etf'||c.indexOf('libelle')===0||c==='produit'||c==='valeur'))idx.nom=i;
-      else if(idx.montant<0&&(c.indexOf('montant')===0||c==='amount'||c==='total'))idx.montant=i;
-      else if(idx.qte<0&&(c.indexOf('quantit')===0||c==='qte'||c==='qty'||c==='parts'||c==='nombre'))idx.qte=i});
-    var debut=1;if(idx.date<0&&idx.isin<0){idx={date:0,isin:1,nom:2,montant:3,qte:4};debut=0}
-    var ok=0,ko=0,dbl=0;
-    for(var i=debut;i<lignesT.length;i++){var c=decoupe(lignesT[i],sep),d=dateIso(c[idx.date]),isin=(c[idx.isin]||'').toUpperCase().replace(/\s/g,''),
-      m=Math.abs(num(c[idx.montant])),q=Math.abs(num(c[idx.qte]));
-      if(!d||!isinValide(isin)||!(m>0)||!(q>0)){ko++;continue}
-      if(db.ops.some(function(o){return o.date===d&&o.isin===isin&&Math.abs(o.montant-m)<0.005&&Math.abs(o.qte-q)<0.00005})){dbl++;continue}
-      var e=trouve(isin);db.ops.push({id:uid(),date:d,isin:isin,nom:e?e.nom:(idx.nom>=0&&c[idx.nom]?c[idx.nom]:isin),montant:m,qte:q});ok++}
-    save();rendre();return {ok:ok,ko:ko,dbl:dbl}}
-  window.SuiviPEA={importCsv:importCsv,isinValide:isinValide,db:function(){return db}};
-  $('dCsvImp').onclick=function(){$('dCsvFile').click()};
-  $('dCsvFile').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var x=importCsv(r.result);
-    $('dInfo').textContent=x.ok+' achat(s) importé(s), '+x.dbl+' déjà présent(s), '+x.ko+' ligne(s) illisible(s).';toast(x.ok+' achat(s) importé(s)')};r.readAsText(f);this.value=''};
+  function importer(txt){
+    var r=Releve.lire(txt),ok=0,dbl=0;
+    r.ops.forEach(function(o){
+      if(db.ops.some(function(x){return x.type===o.type&&x.date===o.date&&x.isin===o.isin&&Math.abs(x.montant-o.montant)<0.005&&Math.abs(x.qte-o.qte)<0.00005})){dbl++;return}
+      var e=trouve(o.isin);db.ops.push({id:uid(),type:o.type,date:o.date,isin:o.isin,nom:e?e.nom:(o.nom||o.isin),montant:o.montant,qte:o.qte});ok++});
+    save();rendre();return {ok:ok,dbl:dbl,ign:r.ignorees,ill:r.illisibles,courtier:r.courtier?r.courtier.nom:null}}
+  function bilan(x){return (x.courtier?'Relevé reconnu : '+x.courtier+'. ':'Format générique. ')+x.ok+' opération(s) importée(s), '+x.dbl+' déjà présente(s), '+x.ign+' ignorée(s) (versements, frais…), '+x.ill+' illisible(s).'}
+  window.SuiviPEA={importer:importer,importCsv:importer,isinValide:isinValide,db:function(){return db},bilan:bilan};
+  function lireFichier(f,cb){var r=new FileReader();r.onload=function(){var t=r.result;if(t.indexOf('�')>=0){var r2=new FileReader();r2.onload=function(){cb(r2.result)};r2.readAsText(f,'windows-1252')}else cb(t)};r.readAsText(f)}
+  function brancheImport(btn,input){$(btn).onclick=function(){$(input).click()};
+    $(input).onchange=function(){var f=this.files[0];if(!f)return;lireFichier(f,function(t){var x=importer(t);$('dInfo').textContent=bilan(x);toast(x.ok+' opération(s) importée(s)')});this.value=''}}
+  brancheImport('dReleve','dReleveFile');brancheImport('dCsvImp','dCsvFile');
   $('dJson').onclick=function(){telecharge('suivi-pea-sauvegarde-'+auj()+'.json',JSON.stringify(db,null,1),'application/json');toast('Sauvegarde créée')};
   $('dJsonImp').onclick=function(){$('dJsonFile').click()};
-  $('dJsonFile').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d&&Array.isArray(d.ops)){db={v:1,ops:d.ops,cours:d.cours||{}};save();rendre();toast('Données restaurées')}else toast('Fichier non reconnu')}catch(e){toast('Fichier non reconnu')}};r.readAsText(f);this.value=''};
-  $('dRaz').onclick=function(){if(this.dataset.ok){db=vide();save();rendre();this.textContent='Tout effacer';delete this.dataset.ok;toast('Tout est effacé')}else{this.dataset.ok=1;this.textContent='Appuie encore pour confirmer'}};
+  $('dJsonFile').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d&&Array.isArray(d.ops)){db=nettoie({ops:d.ops,cours:d.cours||{}});save();rendre();toast('Données restaurées')}else toast('Fichier non reconnu')}catch(e){toast('Fichier non reconnu')}};r.readAsText(f);this.value=''};
+  $('dRaz').onclick=function(){if(this.dataset.ok){db=vide();save();rendre();this.textContent='Tout effacer';delete this.dataset.ok;toast('Tout est effacé')}else{this.dataset.ok=1;this.textContent='Appuie encore pour tout effacer'}};
 
-  $('sDate').value=auj();rendre();
+  $('sDate').value=auj();majType();rendre();
   if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
 </script>
